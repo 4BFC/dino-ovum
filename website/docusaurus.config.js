@@ -23,6 +23,7 @@ export default createDinoConfig(
   {
     customCss: './src/css/custom.css',
     updates: true,
+    comments: true,
     pwa: {
       manifest: {
         icons: [{src: 'img/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any'}],
