@@ -63,7 +63,9 @@
     height: calc(var(--library-viewport-height) - var(--ifm-navbar-height));
     overflow: hidden;
     box-shadow: none;
-    transition: width var(--library-motion-duration) var(--library-motion-easing);
+    transition:
+      width var(--library-motion-duration) var(--library-motion-easing),
+      visibility var(--library-motion-duration);
   }
 
   .panel {
@@ -73,8 +75,9 @@
       opacity var(--library-motion-duration) var(--library-motion-easing);
   }
 
+  // Hidden while closed at every width, so crossing the breakpoint does not
+  // show the closed drawer sliding between its two layouts.
   .drawer[data-open='false'] {
-    visibility: visible;
     width: 0;
     border-left-width: 0;
     transform: none;
