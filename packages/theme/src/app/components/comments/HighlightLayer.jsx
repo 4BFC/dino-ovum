@@ -13,6 +13,8 @@ export default function HighlightLayer({highlights}) {
         boxes.map((box, index) => (
           <span
             key={`${key}-${index}`}
+            // The drawer scrolls to the first box of a comment.
+            data-comment-key={key}
             className={clsx(styles.highlight, styles[`highlight-${variant}`])}
             style={{
               left: box.left,

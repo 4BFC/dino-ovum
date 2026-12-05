@@ -10,6 +10,7 @@ import {
   intersectRect,
   toLineBoxes,
 } from '../packages/theme/src/app/logic/comment-boxes.js';
+import {commentQuote, inDocumentOrder} from '../packages/theme/src/app/logic/comment-list.js';
 
 const rect = (left, top, right, bottom) => ({left, top, right, bottom});
 
@@ -40,6 +41,56 @@ test('the preset passes the comments switch to the theme, which shares it with t
     });
     assert.deepEqual(globalData, {comments: expected});
   }
+});
+
+test('the comment button takes the old home item place in the top bar', () => {
+  const rightItems = (options) =>
+    createDinoConfig({title: 'Notes', url: 'https://example.org'}, options)
+      .themeConfig.navbar.items.filter((item) => item.position === 'right')
+      .map((item) => item.type ?? item.label);
+
+  assert.deepEqual(rightItems({comments: true, updates: true}), [
+    'custom-comments',
+    'custom-recentUpdates',
+    'custom-languageDropdown',
+  ]);
+  assert.deepEqual(rightItems(), ['custom-languageDropdown']);
+});
+
+test('the drawer lists comments in reading order with one-line quotes', () => {
+  assert.equal(commentQuote('  First paragraph\n\nsecond\tcell  '), 'First paragraph second cell');
+
+  // compareBoundaryPoints(START_TO_START) compares where each range starts.
+  const range = (start) => ({
+    start,
+    compareBoundaryPoints: (how, other) => Math.sign(start - other.start),
+  });
+  const comments = [
+    {id: 1, range: range(30)},
+    {id: 2, range: range(10)},
+    {id: 3, range: range(30)},
+  ];
+  assert.deepEqual(
+    inDocumentOrder(comments).map((comment) => comment.id),
+    [2, 1, 3],
+  );
+  assert.deepEqual(
+    comments.map((comment) => comment.id),
+    [1, 2, 3],
+  );
+
+  const detached = {
+    compareBoundaryPoints: () => {
+      throw new Error('WrongDocumentError');
+    },
+  };
+  assert.deepEqual(
+    inDocumentOrder([
+      {id: 2, range: detached},
+      {id: 1, range: detached},
+    ]).map((comment) => comment.id),
+    [1, 2],
+  );
 });
 
 test('text fragments on one line become one box relative to the layer', () => {

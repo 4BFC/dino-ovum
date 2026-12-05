@@ -127,5 +127,17 @@
   },
   "docnest.comments.close": {
     "message": "閉じる"
+  },
+  "docnest.comments.show": {
+    "message": "コメント一覧を開く"
+  },
+  "docnest.comments.hide": {
+    "message": "コメント一覧を閉じる"
+  },
+  "docnest.comments.title": {
+    "message": "このページのコメント"
+  },
+  "docnest.comments.empty": {
+    "message": "本文のテキストを選択するとコメントを追加できます。"
   }
 }

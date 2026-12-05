@@ -1,7 +1,9 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import useHighlightBoxes from '../../hooks/useHighlightBoxes.js';
 import useTextSelection from '../../hooks/useTextSelection.js';
 import {anchorBelow, findBoxOwner} from '../../logic/comment-boxes.js';
+import {commentQuote} from '../../logic/comment-list.js';
+import {usePublishComments} from '../../providers/CommentDrawer.jsx';
 import CommentButton from './CommentButton.jsx';
 import CommentPopover from './CommentPopover.jsx';
 import HighlightLayer from './HighlightLayer.jsx';
@@ -23,6 +25,7 @@ export default function DocumentComments({children}) {
   const [popover, setPopover] = useState(null);
   const [draft, setDraft] = useState('');
   const selection = useTextSelection(contentRef, controlsRef);
+  const publish = usePublishComments();
 
   const entries = useMemo(
     () => [
@@ -68,7 +71,8 @@ export default function DocumentComments({children}) {
     if (!text || popover?.mode !== 'compose') return;
     const id = nextIdRef.current;
     nextIdRef.current += 1;
-    setComments((current) => [...current, {id, range: popover.range, text}]);
+    const quote = commentQuote(popover.range.toString());
+    setComments((current) => [...current, {id, range: popover.range, text, quote}]);
     setPopover(null);
     setDraft('');
   };
@@ -92,6 +96,26 @@ export default function DocumentComments({children}) {
     });
     if (key) setPopover({mode: 'view', id: Number(key)});
   };
+
+  // Chosen in the drawer: bring the highlight into view and open it there.
+  // A comment being written stays open, as it does for clicks on highlights.
+  const composing = popover?.mode === 'compose';
+  const openComment = useCallback(
+    (id) => {
+      if (composing) return;
+      setPopover({mode: 'view', id});
+      const highlight = rootRef.current?.querySelector(`[data-comment-key="${id}"]`);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      highlight?.scrollIntoView({block: 'center', behavior: reduceMotion ? 'auto' : 'smooth'});
+    },
+    [composing],
+  );
+
+  // The top bar button and the drawer live outside this component.
+  useEffect(() => {
+    publish({comments, openComment});
+    return () => publish(null);
+  }, [publish, comments, openComment]);
 
   const viewing =
     popover?.mode === 'view' ? comments.find((comment) => comment.id === popover.id) : null;

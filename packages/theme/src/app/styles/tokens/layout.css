@@ -1,5 +1,6 @@
 :root {
   --library-sidebar-width: 300px;
+  --library-comment-drawer-width: 300px;
   --library-content-gutter: clamp(1rem, 6vw, 6rem);
   --library-content-padding-top: 1rem;
   --library-content-padding-bottom: 2rem;

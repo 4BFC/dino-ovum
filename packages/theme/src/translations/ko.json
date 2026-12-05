@@ -127,5 +127,17 @@
   },
   "docnest.comments.close": {
     "message": "닫기"
+  },
+  "docnest.comments.show": {
+    "message": "코멘트 목록 열기"
+  },
+  "docnest.comments.hide": {
+    "message": "코멘트 목록 닫기"
+  },
+  "docnest.comments.title": {
+    "message": "이 페이지의 코멘트"
+  },
+  "docnest.comments.empty": {
+    "message": "본문의 글을 선택하면 코멘트를 달 수 있습니다."
   }
 }

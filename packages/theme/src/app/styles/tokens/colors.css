@@ -32,6 +32,7 @@
   --library-comment-highlight-active-bg: rgb(255 179 0 / 60%);
   --library-comment-draft-bg: rgb(46 133 85 / 25%);
   --library-comment-highlight-blend: multiply;
+  --library-backdrop-bg: rgb(0 0 0 / 40%);
 }
 
 [data-theme='dark'] {
@@ -67,4 +68,5 @@
   --library-comment-highlight-active-bg: rgb(255 179 0 / 40%);
   --library-comment-draft-bg: rgb(37 194 160 / 25%);
   --library-comment-highlight-blend: normal;
+  --library-backdrop-bg: rgb(0 0 0 / 60%);
 }

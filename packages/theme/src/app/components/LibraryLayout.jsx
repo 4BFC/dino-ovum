@@ -1,5 +1,6 @@
 import BackToTopButton from '@theme/BackToTopButton';
 import {useSidebarVisibility} from '../providers/SidebarVisibility.jsx';
+import CommentDrawer from './comments/CommentDrawer.jsx';
 import LibraryNavigation from './navigation/LibraryNavigation.jsx';
 import styles from '../styles/components/LibraryLayout.module.scss';
 import {translate} from '@docusaurus/Translate';
@@ -31,6 +32,7 @@ export default function LibraryLayout({children, lang}) {
       >
         <div className={styles.content}>{children}</div>
       </main>
+      <CommentDrawer />
     </div>
   );
 }
