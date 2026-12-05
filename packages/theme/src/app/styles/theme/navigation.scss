@@ -40,6 +40,16 @@
     font-size: var(--library-font-size-brand-compact);
   }
 
+  // Infima lets the right group wrap below the bar. Keep one line and let the
+  // title shorten with an ellipsis (text--truncate) instead.
+  .navbar__inner {
+    flex-wrap: nowrap;
+  }
+
+  .navbar__brand {
+    min-width: 0;
+  }
+
   .theme-layout-navbar-left {
     flex: 1 1 auto;
     min-width: 0;

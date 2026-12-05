@@ -88,3 +88,20 @@
     position: static;
   }
 }
+
+// Narrow screens: recent updates, the color mode, and the languages move
+// into the More menu so the top bar stays on one line.
+.narrow-only {
+  display: none;
+}
+
+@media (width <= breakpoints.$mobile) {
+  .narrow-only {
+    display: block;
+  }
+
+  .wide-only,
+  :global(.theme-layout-navbar-right) .theme-toggle {
+    display: none;
+  }
+}

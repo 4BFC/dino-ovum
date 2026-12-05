@@ -139,5 +139,8 @@
   },
   "docnest.comments.empty": {
     "message": "본문의 글을 선택하면 코멘트를 달 수 있습니다."
+  },
+  "docnest.navigation.more": {
+    "message": "더 보기"
   }
 }
