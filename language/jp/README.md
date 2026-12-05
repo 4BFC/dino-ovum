@@ -109,6 +109,7 @@ export default createDinoConfig(
 | --- | --- | --- | --- |
 | 文書と検索 | 共通の文書設定、自動サイドバー、ローカル検索 | preset | `search`（有効） |
 | ナビゲーションと最近の更新 | 文書ナビゲーションと最近の更新ページ | preset, theme | `updates`（無効） |
+| 一時コメント | 本文を選択して残すコメント。再読み込みで消えます | preset, theme | `comments`（無効） |
 | デザイン | 共通レイアウト、スタイル、Pretendard フォント、ライト／ダークテーマ | theme | 常に適用 |
 | 多言語 UI | 英語、韓国語、日本語の UI と利用者による翻訳の上書き | theme | 第1引数の `i18n` |
 | PWA | manifest とオフライン機能、サブパス配信に対応 | preset | `pwa`（無効） |

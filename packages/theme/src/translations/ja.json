@@ -103,5 +103,29 @@
   },
   "docnest.error.details": {
     "message": "エラーの詳細"
+  },
+  "docnest.comments.add": {
+    "message": "コメントを追加"
+  },
+  "docnest.comments.label": {
+    "message": "コメント"
+  },
+  "docnest.comments.placeholder": {
+    "message": "コメントを入力してください"
+  },
+  "docnest.comments.notice": {
+    "message": "再読み込みするか別の文書に移動すると消えます。"
+  },
+  "docnest.comments.cancel": {
+    "message": "キャンセル"
+  },
+  "docnest.comments.save": {
+    "message": "追加"
+  },
+  "docnest.comments.delete": {
+    "message": "削除"
+  },
+  "docnest.comments.close": {
+    "message": "閉じる"
   }
 }

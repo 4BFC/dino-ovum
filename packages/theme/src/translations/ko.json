@@ -103,5 +103,29 @@
   },
   "docnest.error.details": {
     "message": "오류 상세 정보"
+  },
+  "docnest.comments.add": {
+    "message": "코멘트 달기"
+  },
+  "docnest.comments.label": {
+    "message": "코멘트"
+  },
+  "docnest.comments.placeholder": {
+    "message": "코멘트를 입력하세요"
+  },
+  "docnest.comments.notice": {
+    "message": "새로고침하거나 다른 문서로 이동하면 사라집니다."
+  },
+  "docnest.comments.cancel": {
+    "message": "취소"
+  },
+  "docnest.comments.save": {
+    "message": "추가"
+  },
+  "docnest.comments.delete": {
+    "message": "삭제"
+  },
+  "docnest.comments.close": {
+    "message": "닫기"
   }
 }

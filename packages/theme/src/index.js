@@ -22,6 +22,10 @@ export default function dinoTheme(context, options = {}) {
         },
       };
     },
+    // Client components read the switches with usePluginData('dino-ovum-theme').
+    async contentLoaded({actions}) {
+      actions.setGlobalData({comments: options.comments === true});
+    },
     getThemePath() {
       return fileURLToPath(new URL('./theme', import.meta.url));
     },

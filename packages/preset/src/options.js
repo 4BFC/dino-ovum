@@ -5,7 +5,7 @@ export function resolveOptions(options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) {
     throw new TypeError('Dino Ovum options must be an object.');
   }
-  const supported = ['documents', 'customCss', 'search', 'pwa', 'updates'];
+  const supported = ['documents', 'customCss', 'search', 'pwa', 'updates', 'comments'];
   for (const key of Object.keys(options)) {
     if (!supported.includes(key)) throw new TypeError(`Unknown Dino Ovum option: ${key}`);
   }
@@ -30,8 +30,10 @@ export function resolveOptions(options = {}) {
       throw new TypeError(`${key} must be a boolean or an options object.`);
     }
   }
-  if (options.updates !== undefined && typeof options.updates !== 'boolean') {
-    throw new TypeError('updates must be a boolean.');
+  for (const key of ['updates', 'comments']) {
+    if (options[key] !== undefined && typeof options[key] !== 'boolean') {
+      throw new TypeError(`${key} must be a boolean.`);
+    }
   }
   const customCss =
     options.customCss === undefined
@@ -55,5 +57,6 @@ export function resolveOptions(options = {}) {
     search: options.search ?? true,
     pwa: options.pwa ?? false,
     updates: options.updates ?? false,
+    comments: options.comments ?? false,
   };
 }

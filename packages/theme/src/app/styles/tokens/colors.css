@@ -28,6 +28,10 @@
   --library-badge-4-fg: #9f1239;
   --library-badge-5-bg: #e2e8f0;
   --library-badge-5-fg: #334155;
+  --library-comment-highlight-bg: rgb(255 214 10 / 45%);
+  --library-comment-highlight-active-bg: rgb(255 179 0 / 60%);
+  --library-comment-draft-bg: rgb(46 133 85 / 25%);
+  --library-comment-highlight-blend: multiply;
 }
 
 [data-theme='dark'] {
@@ -59,4 +63,8 @@
   --library-badge-4-fg: #fecdd3;
   --library-badge-5-bg: #334155;
   --library-badge-5-fg: #e2e8f0;
+  --library-comment-highlight-bg: rgb(255 214 10 / 25%);
+  --library-comment-highlight-active-bg: rgb(255 179 0 / 40%);
+  --library-comment-draft-bg: rgb(37 194 160 / 25%);
+  --library-comment-highlight-blend: normal;
 }

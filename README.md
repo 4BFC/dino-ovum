@@ -109,6 +109,7 @@ See the [configuration guide](./docs/configuration.md) and [migration guide](./d
 | --- | --- | --- | --- |
 | Documents and search | Shared document setup, automatic sidebars, and local search | preset | `search` (on) |
 | Navigation and updates | Document navigation and a recent-updates page | preset, theme | `updates` (off) |
+| Temporary comments | Select text in a document and leave comments that disappear on reload | preset, theme | `comments` (off) |
 | Design | Shared layouts, styles, Pretendard fonts, and light/dark themes | theme | always on |
 | Multilingual UI | English, Korean, and Japanese UI; the site can override messages | theme | `i18n` in the first argument |
 | PWA | Manifest and offline support, including subpath deployments | preset | `pwa` (off) |

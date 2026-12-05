@@ -94,7 +94,10 @@ export default function dinoPreset(context, presetOptions = {}) {
             ],
           ]
         : []),
-      [require.resolve('@dino-ovum/theme'), {customCss: options.customCss}],
+      [
+        require.resolve('@dino-ovum/theme'),
+        {customCss: options.customCss, comments: options.comments},
+      ],
     ],
   };
 }

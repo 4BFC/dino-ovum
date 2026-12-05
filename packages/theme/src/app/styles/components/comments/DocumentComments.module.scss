@@ -1,0 +1,91 @@
+// Highlights and controls are positioned inside .root, so they scroll with the text.
+.root {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.highlight {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--library-comment-highlight-bg);
+  mix-blend-mode: var(--library-comment-highlight-blend);
+}
+
+.highlight-active {
+  background: var(--library-comment-highlight-active-bg);
+}
+
+.highlight-draft {
+  background: var(--library-comment-draft-bg);
+}
+
+// Keep the controls inside the document column while following the selection end.
+.add-button,
+.popover {
+  position: absolute;
+  top: calc(var(--comment-anchor-y) + 0.5rem);
+  z-index: var(--ifm-z-index-dropdown);
+}
+
+.add-button {
+  left: clamp(0rem, calc(var(--comment-anchor-x) - 5rem), calc(100% - 10rem));
+  max-width: 10rem;
+  white-space: nowrap;
+  box-shadow: var(--ifm-global-shadow-md);
+}
+
+.popover {
+  left: clamp(0rem, calc(var(--comment-anchor-x) - 10rem), calc(100% - min(20rem, 100%)));
+  width: min(20rem, 100%);
+  padding: 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--ifm-global-shadow-md);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-color);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  margin: 0.5rem 0 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8125rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+// Touch targets need more room than mouse targets.
+@media (pointer: coarse) {
+  .add-button,
+  .actions button {
+    min-height: 44px;
+  }
+}
