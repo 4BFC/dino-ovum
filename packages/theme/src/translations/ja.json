@@ -139,5 +139,8 @@
   },
   "docnest.comments.empty": {
     "message": "本文のテキストを選択するとコメントを追加できます。"
+  },
+  "docnest.navigation.more": {
+    "message": "その他"
   }
 }

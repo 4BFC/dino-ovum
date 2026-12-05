@@ -10,7 +10,9 @@ export default function RecentUpdatesLink({mobile = false, onClick}) {
   const link = (
     <Link
       to={url}
-      className={mobile ? `menu__link ${styles['menu-link']}` : styles.control}
+      className={
+        mobile ? `menu__link ${styles['menu-link']}` : `${styles.control} ${styles['wide-only']}`
+      }
       aria-label={label}
       title={label}
       onClick={onClick}

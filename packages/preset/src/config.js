@@ -58,6 +58,8 @@ export function createDinoConfig(siteConfig, presetOptions = {}) {
           ...(options.comments ? [{type: 'custom-comments', position: 'right'}] : []),
           ...(options.updates ? [{type: 'custom-recentUpdates', position: 'right'}] : []),
           ...(locales.length > 1 ? [{type: 'custom-languageDropdown', position: 'right'}] : []),
+          // On narrow screens it holds recent updates, languages, and the color mode.
+          {type: 'custom-moreMenu', position: 'right'},
         ],
       },
       prism: {theme: prismThemes.github, darkTheme: prismThemes.dracula},

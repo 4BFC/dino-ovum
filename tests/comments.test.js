@@ -53,8 +53,10 @@ test('the comment button takes the old home item place in the top bar', () => {
     'custom-comments',
     'custom-recentUpdates',
     'custom-languageDropdown',
+    'custom-moreMenu',
   ]);
-  assert.deepEqual(rightItems(), ['custom-languageDropdown']);
+  // The More menu is always there; narrow screens show it in place of the controls.
+  assert.deepEqual(rightItems(), ['custom-languageDropdown', 'custom-moreMenu']);
 });
 
 test('the drawer lists comments in reading order with one-line quotes', () => {
