@@ -8,6 +8,7 @@ import {commentQuote} from '../../logic/comment-list.js';
 import {usePublishComments} from '../../providers/CommentDrawer.jsx';
 import CommentButton from './CommentButton.jsx';
 import CommentPopover from './CommentPopover.jsx';
+import CommentToast from './CommentToast.jsx';
 import HighlightLayer from './HighlightLayer.jsx';
 import styles from '../../styles/components/comments/DocumentComments.module.scss';
 
@@ -31,8 +32,14 @@ export default function DocumentComments({children}) {
   const store = useCommentStore();
   // Saved comments whose text is not on the page yet, such as inside a diagram.
   const [unplaced, setUnplaced] = useState([]);
-  const [failure, setFailure] = useState(null);
+  // A failed request to the store, shown at the bottom of the screen for a moment.
+  const [toast, setToast] = useState(null);
   const [busy, setBusy] = useState(false);
+  const showFailure = useCallback(
+    (failure) => setToast((current) => ({key: (current?.key ?? 0) + 1, failure})),
+    [],
+  );
+  const hideToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
     if (!store) return undefined;
@@ -40,11 +47,11 @@ export default function DocumentComments({children}) {
     Promise.resolve()
       .then(() => store.load())
       .then((saved) => current && setUnplaced(saved ?? []))
-      .catch(() => current && setFailure('load'));
+      .catch(() => current && showFailure('load'));
     return () => {
       current = false;
     };
-  }, [store]);
+  }, [store, showFailure]);
 
   // Place saved comments on their text, again whenever the body changes.
   useEffect(() => {
@@ -123,11 +130,11 @@ export default function DocumentComments({children}) {
     nextIdRef.current += 1;
     if (store) {
       setBusy(true);
-      setFailure(null);
       try {
         ({id} = await store.save({text, anchor: rangeToAnchor(contentRef.current, range)}));
       } catch {
-        setFailure('save');
+        // The draft stays open so it can be added again.
+        showFailure('save');
         return;
       } finally {
         setBusy(false);
@@ -144,11 +151,10 @@ export default function DocumentComments({children}) {
     if (busy) return;
     if (store) {
       setBusy(true);
-      setFailure(null);
       try {
         await store.remove(id);
       } catch {
-        setFailure('delete');
+        showFailure('delete');
         return;
       } finally {
         setBusy(false);
@@ -160,7 +166,6 @@ export default function DocumentComments({children}) {
   const closePopover = () => {
     setPopover(null);
     setDraft('');
-    setFailure((current) => (current === 'load' ? current : null));
   };
   const openCommentAt = (event) => {
     if (popover?.mode === 'compose' || event.target.closest(INTERACTIVE)) return;
@@ -191,11 +196,10 @@ export default function DocumentComments({children}) {
 
   // The top bar button and the drawer live outside this component.
   const saved = Boolean(store);
-  const loadFailed = failure === 'load';
   useEffect(() => {
-    publish({comments, openComment, saved, loadFailed});
+    publish({comments, openComment, saved});
     return () => publish(null);
-  }, [publish, comments, openComment, saved, loadFailed]);
+  }, [publish, comments, openComment, saved]);
 
   const viewing =
     popover?.mode === 'view' ? comments.find((comment) => comment.id === popover.id) : null;
@@ -245,13 +249,16 @@ export default function DocumentComments({children}) {
             onDraftChange={setDraft}
             saved={saved}
             busy={busy}
-            failure={failure === 'save' || failure === 'delete' ? failure : null}
             onSave={saveComment}
             onDelete={canDelete ? () => deleteComment(viewing.id) : undefined}
             onClose={closePopover}
           />
         )}
       </div>
+      <CommentToast
+        toast={toast}
+        onDone={hideToast}
+      />
     </div>
   );
 }

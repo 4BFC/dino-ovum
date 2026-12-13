@@ -89,16 +89,6 @@ export default function CommentDrawer() {
               ))}
             </ol>
           )}
-          {page.loadFailed && (
-            <p
-              className={styles.notice}
-              role="alert"
-            >
-              <Translate id="docnest.comments.loadFailed">
-                Saved comments could not be loaded.
-              </Translate>
-            </p>
-          )}
           {!page.saved && (
             <p className={styles.notice}>
               <Translate id="docnest.comments.notice">
