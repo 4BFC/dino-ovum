@@ -18,10 +18,10 @@ export default function CommentDrawer() {
 
   const title = translate({id: 'docnest.comments.title', message: 'Comments on this page'});
   const closeLabel = translate({id: 'docnest.comments.close', message: 'Close'});
-  const choose = (id) => {
+  const choose = (id, options) => {
     // Over the document the drawer would hide the highlight it scrolls to.
     if (isMobile) setOpen(false);
-    page.openComment(id);
+    page.openComment(id, options);
   };
 
   return (
@@ -76,7 +76,10 @@ export default function CommentDrawer() {
           ) : (
             <ol className={styles.list}>
               {comments.map((comment) => (
-                <li key={comment.id}>
+                <li
+                  key={comment.id}
+                  className={styles.entry}
+                >
                   <button
                     type="button"
                     className={styles.item}
@@ -85,6 +88,24 @@ export default function CommentDrawer() {
                     <span className={styles.quote}>{comment.quote}</span>
                     <span className={styles.text}>{comment.text}</span>
                   </button>
+                  <div className={styles['item-actions']}>
+                    <button
+                      type="button"
+                      className="button button--secondary button--sm"
+                      disabled={page.busy || !page.canEdit}
+                      onClick={() => choose(comment.id, {edit: true})}
+                    >
+                      <Translate id="docnest.comments.edit">Edit</Translate>
+                    </button>
+                    <button
+                      type="button"
+                      className="button button--secondary button--sm"
+                      disabled={page.busy || !page.canDelete}
+                      onClick={() => page.deleteComment(comment.id)}
+                    >
+                      <Translate id="docnest.comments.delete">Delete</Translate>
+                    </button>
+                  </div>
                 </li>
               ))}
             </ol>
