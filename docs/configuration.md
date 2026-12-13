@@ -45,7 +45,28 @@ export default createDinoConfig(
 - `search`: 기본 활성화입니다. `false`로 끄거나 검색 플러그인 옵션 객체로 조정합니다. 기본 검색 언어는 사이트 locale을 따르며 지원하지 않는 언어는 `search.language`로 직접 지정합니다.
 - `pwa`: 기본 비활성화입니다. `true` 또는 `{manifest, ...pluginOptions}`로 활성화합니다. manifest 기본 이름·설명·언어·시작 경로는 사이트 설정에서 만듭니다. 아이콘 경로는 사이트의 public 디렉터리를 기준으로 지정합니다.
 - `updates`: 기본 비활성화입니다. `true`로 `/updates` 페이지와 기본 메뉴 바로가기를 함께 활성화합니다.
-- `comments`: 기본 비활성화입니다. `true`로 문서 본문에서 텍스트를 선택해 임시 코멘트를 남기는 기능을 활성화합니다. PC에서는 드래그, 모바일에서는 길게 눌러 선택합니다. 상단 바의 코멘트 버튼은 현재 문서의 코멘트 목록을 오른쪽 서랍으로 열고, 목록에서 고른 코멘트의 위치로 이동합니다. 코멘트는 현재 화면에만 남고, 새로고침하거나 다른 문서로 이동하면 사라집니다. 네트워크 요청이나 브라우저 저장소 기록을 만들지 않으며, 원본 Markdown을 수정하지 않습니다.
+- `comments`: 기본 비활성화입니다. `true`로 문서 본문에서 텍스트를 선택해 임시 코멘트를 남기는 기능을 활성화합니다. PC에서는 드래그, 모바일에서는 길게 눌러 선택합니다. 상단 바의 코멘트 버튼은 현재 문서의 코멘트 목록을 오른쪽 서랍으로 열고, 목록에서 고른 코멘트의 위치로 이동합니다. 기본으로 코멘트는 현재 화면에만 남고, 새로고침하거나 다른 문서로 이동하면 사라집니다. Dino Ovum은 네트워크 요청이나 브라우저 저장소 기록을 만들지 않으며, 원본 Markdown을 수정하지 않습니다.
+  - 코멘트를 보관하려면 사이트에서 `@theme/DinoOvum/useCommentStore` 훅을 감싸 저장소를 돌려줍니다. 저장소는 `load()`, `save({text, anchor})`, 선택 항목인 `remove(id)`를 가진 객체입니다. 문서가 열릴 때 `load()`가 돌려준 `[{id, text, anchor}]`를 본문에서 찾아 표시하고, 추가할 때 `save()`가 돌려준 `{id}`로 목록에 넣습니다. `remove`가 없으면 보관된 코멘트에 삭제 버튼을 보이지 않습니다. 저장소가 있으면 새로고침하면 사라진다는 안내를 보이지 않습니다.
+  - `anchor`는 `{exact, prefix, suffix}`입니다. 선택한 본문 텍스트와 그 앞뒤 최대 32자입니다. 본문에서 같은 텍스트가 여러 번 나오면 앞뒤 텍스트로 위치를 정하고, 찾지 못한 코멘트는 본문이 바뀔 때 다시 찾습니다.
+  - 훅은 문서마다 호출되므로 `useLocation()` 등으로 현재 문서를 알아내 저장소를 만들 수 있습니다. 렌더링마다 새 객체를 만들면 다시 불러오므로 `useMemo`로 유지합니다.
+
+    ```jsx
+    // src/theme/DinoOvum/useCommentStore.js
+    import {useMemo} from 'react';
+    import {useLocation} from '@docusaurus/router';
+
+    export default function useCommentStore() {
+      const {pathname} = useLocation();
+      return useMemo(
+        () => ({
+          load: () => fetch(`/api/comments?path=${encodeURIComponent(pathname)}`).then((response) => response.json()),
+          save: (comment) =>
+            fetch('/api/comments', {method: 'POST', body: JSON.stringify({path: pathname, ...comment})}).then((response) => response.json()),
+        }),
+        [pathname],
+      );
+    }
+    ```
 - `i18n`: 기본 언어는 영어이며 한국어·일본어를 포함합니다. 문서 번역 위치는 `documents/_translations`입니다. 문서 경로를 변경하면 번역 경로도 그 아래로 기본 설정합니다.
 - Agentation은 배포 패키지에 포함하지 않습니다. 개발 도구가 필요한 사이트에서 직접 연결합니다.
 - `future.faster`는 기본 `false`입니다. `future.v4`의 스타일·설정 호환 동작은 유지하면서 선택형 Faster 의존성을 필수로 만들지 않습니다.

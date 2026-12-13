@@ -116,6 +116,15 @@
   "docnest.comments.notice": {
     "message": "再読み込みするか別の文書に移動すると消えます。"
   },
+  "docnest.comments.saveFailed": {
+    "message": "コメントを保存できませんでした。"
+  },
+  "docnest.comments.deleteFailed": {
+    "message": "コメントを削除できませんでした。"
+  },
+  "docnest.comments.loadFailed": {
+    "message": "保存されたコメントを読み込めませんでした。"
+  },
   "docnest.comments.cancel": {
     "message": "キャンセル"
   },

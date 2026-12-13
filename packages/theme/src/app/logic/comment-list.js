@@ -18,5 +18,9 @@ function compareStart(first, second) {
 
 // The list follows the reading order of the document, not the writing order.
 export function inDocumentOrder(comments) {
-  return [...comments].sort((first, second) => compareStart(first, second) || first.id - second.id);
+  return [...comments].sort(
+    (first, second) =>
+      compareStart(first, second) ||
+      String(first.id).localeCompare(String(second.id), undefined, {numeric: true}),
+  );
 }

@@ -116,6 +116,15 @@
   "docnest.comments.notice": {
     "message": "새로고침하거나 다른 문서로 이동하면 사라집니다."
   },
+  "docnest.comments.saveFailed": {
+    "message": "코멘트를 저장하지 못했습니다."
+  },
+  "docnest.comments.deleteFailed": {
+    "message": "코멘트를 삭제하지 못했습니다."
+  },
+  "docnest.comments.loadFailed": {
+    "message": "저장된 코멘트를 불러오지 못했습니다."
+  },
   "docnest.comments.cancel": {
     "message": "취소"
   },

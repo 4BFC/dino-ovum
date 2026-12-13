@@ -11,6 +11,7 @@ import {
   toLineBoxes,
 } from '../packages/theme/src/app/logic/comment-boxes.js';
 import {commentQuote, inDocumentOrder} from '../packages/theme/src/app/logic/comment-list.js';
+import {anchorAt, findAnchor} from '../packages/theme/src/app/logic/comment-anchor.js';
 
 const rect = (left, top, right, bottom) => ({left, top, right, bottom});
 
@@ -133,4 +134,41 @@ test('a click opens the newest comment under the pointer', () => {
   assert.equal(findBoxOwner(boxesByKey, ['2', '1'], {x: 60, y: 10}), '2');
   assert.equal(findBoxOwner(boxesByKey, ['2', '1'], {x: 20, y: 10}), '1');
   assert.equal(findBoxOwner(boxesByKey, ['2', '1'], {x: 20, y: 40}), null);
+});
+
+test('a saved comment keeps its text with a little of the text around it', () => {
+  const text = 'a'.repeat(40) + 'target' + 'b'.repeat(40);
+  assert.deepEqual(anchorAt(text, 40, 46), {
+    exact: 'target',
+    prefix: 'a'.repeat(32),
+    suffix: 'b'.repeat(32),
+  });
+  assert.deepEqual(anchorAt('only', 0, 4), {exact: 'only', prefix: '', suffix: ''});
+});
+
+test('the surrounding text finds the saved comment among repeats', () => {
+  const text = 'red apple, green apple, red apple';
+  assert.equal(findAnchor(text, {exact: 'apple', prefix: 'green ', suffix: ', red'}), 17);
+  // Two places fit the context: the comment is not placed.
+  assert.equal(findAnchor(text, {exact: 'apple', prefix: 'red ', suffix: ''}), -1);
+  // The text around it changed, but it appears once.
+  assert.equal(findAnchor(text, {exact: 'green', prefix: 'blue ', suffix: '!'}), 11);
+  assert.equal(findAnchor(text, {exact: 'pear', prefix: '', suffix: ''}), -1);
+  assert.equal(findAnchor(text, {exact: '', prefix: '', suffix: ''}), -1);
+  assert.equal(findAnchor(text, null), -1);
+});
+
+test('saved comments with text ids keep reading order', () => {
+  const at = (start) => ({
+    compareBoundaryPoints: (how, other) => Math.sign(start - other.start),
+    start,
+  });
+  assert.deepEqual(
+    inDocumentOrder([
+      {id: 'local-2', range: at(5)},
+      {id: 'b7', range: at(5)},
+      {id: 'a1', range: at(1)},
+    ]).map((comment) => comment.id),
+    ['a1', 'b7', 'local-2'],
+  );
 });
