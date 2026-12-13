@@ -1,6 +1,8 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import useCommentStore from '@theme/DinoOvum/useCommentStore';
 import useHighlightBoxes from '../../hooks/useHighlightBoxes.js';
 import useTextSelection from '../../hooks/useTextSelection.js';
+import {anchorToRange, rangeToAnchor} from '../../logic/comment-anchor.js';
 import {anchorBelow, findBoxOwner} from '../../logic/comment-boxes.js';
 import {commentQuote} from '../../logic/comment-list.js';
 import {usePublishComments} from '../../providers/CommentDrawer.jsx';
@@ -14,8 +16,8 @@ const DRAFT_KEY = 'draft';
 // A click on these keeps its normal behavior instead of opening a comment.
 const INTERACTIVE = 'a, button, input, select, textarea, summary, label';
 
-// Temporary comments on the document body. Comments live only in this
-// component's state: nothing is sent, stored, or written to the Markdown source.
+// Comments on the document body. Without a store from useCommentStore they
+// live only in this component's state. The Markdown source is never changed.
 export default function DocumentComments({children}) {
   const rootRef = useRef(null);
   const contentRef = useRef(null);
@@ -26,10 +28,57 @@ export default function DocumentComments({children}) {
   const [draft, setDraft] = useState('');
   const selection = useTextSelection(contentRef, controlsRef);
   const publish = usePublishComments();
+  const store = useCommentStore();
+  // Saved comments whose text is not on the page yet, such as inside a diagram.
+  const [unplaced, setUnplaced] = useState([]);
+  const [failure, setFailure] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!store) return undefined;
+    let current = true;
+    Promise.resolve()
+      .then(() => store.load())
+      .then((saved) => current && setUnplaced(saved ?? []))
+      .catch(() => current && setFailure('load'));
+    return () => {
+      current = false;
+    };
+  }, [store]);
+
+  // Place saved comments on their text, again whenever the body changes.
+  useEffect(() => {
+    if (unplaced.length === 0) return undefined;
+    const place = () => {
+      const placed = [];
+      const waiting = [];
+      for (const comment of unplaced) {
+        const range = anchorToRange(contentRef.current, comment.anchor);
+        if (range) {
+          placed.push({
+            id: String(comment.id),
+            range,
+            text: comment.text,
+            quote: commentQuote(comment.anchor.exact),
+          });
+        } else waiting.push(comment);
+      }
+      if (placed.length === 0) return;
+      setComments((current) => [...current, ...placed]);
+      setUnplaced(waiting);
+    };
+    const frame = requestAnimationFrame(place);
+    const observer = new MutationObserver(place);
+    observer.observe(contentRef.current, {childList: true, subtree: true, characterData: true});
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [unplaced]);
 
   const entries = useMemo(
     () => [
-      ...comments.map(({id, range}) => ({key: String(id), range})),
+      ...comments.map(({id, range}) => ({key: id, range})),
       ...(popover?.mode === 'compose' ? [{key: DRAFT_KEY, range: popover.range}] : []),
       ...(selection && !popover ? [{key: SELECTION_KEY, range: selection}] : []),
     ],
@@ -66,23 +115,52 @@ export default function DocumentComments({children}) {
     // clear on their own once the text field takes focus.
     document.getSelection()?.removeAllRanges();
   };
-  const saveComment = () => {
+  const saveComment = async () => {
     const text = draft.trim();
-    if (!text || popover?.mode !== 'compose') return;
-    const id = nextIdRef.current;
+    if (!text || popover?.mode !== 'compose' || busy) return;
+    const {range} = popover;
+    let id = `local-${nextIdRef.current}`;
     nextIdRef.current += 1;
-    const quote = commentQuote(popover.range.toString());
-    setComments((current) => [...current, {id, range: popover.range, text, quote}]);
+    if (store) {
+      setBusy(true);
+      setFailure(null);
+      try {
+        ({id} = await store.save({text, anchor: rangeToAnchor(contentRef.current, range)}));
+      } catch {
+        setFailure('save');
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    const quote = commentQuote(range.toString());
+    setComments((current) => [...current, {id: String(id), range, text, quote}]);
     setPopover(null);
     setDraft('');
   };
-  const deleteComment = (id) => {
+  // A saved comment can be deleted only when the store can remove it.
+  const canDelete = !store || typeof store.remove === 'function';
+  const deleteComment = async (id) => {
+    if (busy) return;
+    if (store) {
+      setBusy(true);
+      setFailure(null);
+      try {
+        await store.remove(id);
+      } catch {
+        setFailure('delete');
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
     setComments((current) => current.filter((comment) => comment.id !== id));
     setPopover(null);
   };
   const closePopover = () => {
     setPopover(null);
     setDraft('');
+    setFailure((current) => (current === 'load' ? current : null));
   };
   const openCommentAt = (event) => {
     if (popover?.mode === 'compose' || event.target.closest(INTERACTIVE)) return;
@@ -94,7 +172,7 @@ export default function DocumentComments({children}) {
       x: event.clientX - origin.left,
       y: event.clientY - origin.top,
     });
-    if (key) setPopover({mode: 'view', id: Number(key)});
+    if (key) setPopover({mode: 'view', id: key});
   };
 
   // Chosen in the drawer: bring the highlight into view and open it there.
@@ -112,17 +190,19 @@ export default function DocumentComments({children}) {
   );
 
   // The top bar button and the drawer live outside this component.
+  const saved = Boolean(store);
+  const loadFailed = failure === 'load';
   useEffect(() => {
-    publish({comments, openComment});
+    publish({comments, openComment, saved, loadFailed});
     return () => publish(null);
-  }, [publish, comments, openComment]);
+  }, [publish, comments, openComment, saved, loadFailed]);
 
   const viewing =
     popover?.mode === 'view' ? comments.find((comment) => comment.id === popover.id) : null;
   const highlights = [
     ...comments.map(({id}) => ({
-      key: String(id),
-      boxes: boxes[String(id)] ?? [],
+      key: id,
+      boxes: boxes[id] ?? [],
       variant: viewing?.id === id ? 'active' : 'comment',
     })),
     ...(popover?.mode === 'compose'
@@ -134,7 +214,7 @@ export default function DocumentComments({children}) {
     popover?.mode === 'compose'
       ? anchorBelow(boxes[DRAFT_KEY])
       : viewing
-        ? anchorBelow(boxes[String(viewing.id)])
+        ? anchorBelow(boxes[viewing.id])
         : null;
 
   return (
@@ -163,8 +243,11 @@ export default function DocumentComments({children}) {
             text={viewing?.text}
             draft={draft}
             onDraftChange={setDraft}
+            saved={saved}
+            busy={busy}
+            failure={failure === 'save' || failure === 'delete' ? failure : null}
             onSave={saveComment}
-            onDelete={() => deleteComment(viewing.id)}
+            onDelete={canDelete ? () => deleteComment(viewing.id) : undefined}
             onClose={closePopover}
           />
         )}

@@ -89,11 +89,23 @@ export default function CommentDrawer() {
               ))}
             </ol>
           )}
-          <p className={styles.notice}>
-            <Translate id="docnest.comments.notice">
-              Comments disappear when you reload or leave this page.
-            </Translate>
-          </p>
+          {page.loadFailed && (
+            <p
+              className={styles.notice}
+              role="alert"
+            >
+              <Translate id="docnest.comments.loadFailed">
+                Saved comments could not be loaded.
+              </Translate>
+            </p>
+          )}
+          {!page.saved && (
+            <p className={styles.notice}>
+              <Translate id="docnest.comments.notice">
+                Comments disappear when you reload or leave this page.
+              </Translate>
+            </p>
+          )}
         </div>
       </aside>
     </>
