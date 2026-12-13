@@ -35,6 +35,7 @@ export default function DocumentComments({children}) {
   // A failed request to the store, shown at the bottom of the screen for a moment.
   const [toast, setToast] = useState(null);
   const [busy, setBusy] = useState(false);
+  const writing = popover?.mode === 'compose' || popover?.mode === 'edit';
   const showFailure = useCallback(
     (failure) => setToast((current) => ({key: (current?.key ?? 0) + 1, failure})),
     [],
@@ -102,7 +103,7 @@ export default function DocumentComments({children}) {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') close();
     };
-    // A written draft stays open until it is added or cancelled.
+    // A written draft or edit stays open until it is saved or cancelled.
     const handlePointerDown = (event) => {
       if (controlsRef.current?.contains(event.target)) return;
       if (popover.mode === 'view' || !draft.trim()) close();
@@ -145,30 +146,57 @@ export default function DocumentComments({children}) {
     setPopover(null);
     setDraft('');
   };
-  // A saved comment can be deleted only when the store can remove it.
+  // Without a store, comments change on the page. With one, only what it supports.
+  const canEdit = !store || typeof store.update === 'function';
   const canDelete = !store || typeof store.remove === 'function';
-  const deleteComment = async (id) => {
-    if (busy) return;
+  const updateComment = async () => {
+    const text = draft.trim();
+    if (!text || popover?.mode !== 'edit' || busy || !canEdit) return;
+    const {id} = popover;
     if (store) {
       setBusy(true);
       try {
-        await store.remove(id);
+        await store.update(id, {text});
       } catch {
-        showFailure('delete');
+        // The edit stays open so it can be saved again.
+        showFailure('update');
         return;
       } finally {
         setBusy(false);
       }
     }
-    setComments((current) => current.filter((comment) => comment.id !== id));
-    setPopover(null);
+    setComments((current) =>
+      current.map((comment) => (comment.id === id ? {...comment, text} : comment)),
+    );
+    setPopover({mode: 'view', id});
+    setDraft('');
   };
+  const deleteComment = useCallback(
+    async (id) => {
+      if (busy || !canDelete) return;
+      if (store) {
+        setBusy(true);
+        try {
+          await store.remove(id);
+        } catch {
+          showFailure('delete');
+          return;
+        } finally {
+          setBusy(false);
+        }
+      }
+      setComments((current) => current.filter((comment) => comment.id !== id));
+      setPopover(null);
+      setDraft('');
+    },
+    [busy, canDelete, store, showFailure],
+  );
   const closePopover = () => {
     setPopover(null);
     setDraft('');
   };
   const openCommentAt = (event) => {
-    if (popover?.mode === 'compose' || event.target.closest(INTERACTIVE)) return;
+    if (writing || event.target.closest(INTERACTIVE)) return;
     // The click that ends a drag selection is not a click on a highlight.
     if (!document.getSelection()?.isCollapsed) return;
     const origin = rootRef.current.getBoundingClientRect();
@@ -180,29 +208,35 @@ export default function DocumentComments({children}) {
     if (key) setPopover({mode: 'view', id: key});
   };
 
-  // Chosen in the drawer: bring the highlight into view and open it there.
-  // A comment being written stays open, as it does for clicks on highlights.
-  const composing = popover?.mode === 'compose';
+  // Chosen in the drawer: bring the highlight into view and open it there,
+  // to read or to edit. Text being written stays open, as it does for clicks on highlights.
   const openComment = useCallback(
-    (id) => {
-      if (composing) return;
-      setPopover({mode: 'view', id});
+    (id, {edit = false} = {}) => {
+      if (writing) return;
+      if (edit) {
+        if (!canEdit) return;
+        setDraft(comments.find((comment) => comment.id === id)?.text ?? '');
+      }
+      setPopover({mode: edit ? 'edit' : 'view', id});
       const highlight = rootRef.current?.querySelector(`[data-comment-key="${id}"]`);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       highlight?.scrollIntoView({block: 'center', behavior: reduceMotion ? 'auto' : 'smooth'});
     },
-    [composing],
+    [writing, canEdit, comments],
   );
+  const startEdit = (id) => openComment(id, {edit: true});
 
   // The top bar button and the drawer live outside this component.
   const saved = Boolean(store);
   useEffect(() => {
-    publish({comments, openComment, saved});
+    publish({comments, openComment, deleteComment, canEdit, canDelete, busy, saved});
     return () => publish(null);
-  }, [publish, comments, openComment, saved]);
+  }, [publish, comments, openComment, deleteComment, canEdit, canDelete, busy, saved]);
 
   const viewing =
-    popover?.mode === 'view' ? comments.find((comment) => comment.id === popover.id) : null;
+    popover?.mode === 'view' || popover?.mode === 'edit'
+      ? comments.find((comment) => comment.id === popover.id)
+      : null;
   const highlights = [
     ...comments.map(({id}) => ({
       key: id,
@@ -246,11 +280,14 @@ export default function DocumentComments({children}) {
             mode={popover.mode}
             text={viewing?.text}
             draft={draft}
+            canEdit={canEdit}
+            canDelete={canDelete}
             onDraftChange={setDraft}
             saved={saved}
             busy={busy}
-            onSave={saveComment}
-            onDelete={canDelete ? () => deleteComment(viewing.id) : undefined}
+            onSave={popover.mode === 'edit' ? updateComment : saveComment}
+            onEdit={() => startEdit(viewing.id)}
+            onDelete={() => deleteComment(viewing.id)}
             onClose={closePopover}
           />
         )}

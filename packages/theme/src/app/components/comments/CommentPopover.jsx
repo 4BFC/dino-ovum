@@ -2,9 +2,11 @@ import Translate, {translate} from '@docusaurus/Translate';
 import {anchorStyle} from '../../logic/comment-boxes.js';
 import styles from '../../styles/components/comments/DocumentComments.module.scss';
 
-// compose: write a new comment for the selected text. view: read or delete one.
+// compose: write a new comment for the selected text. edit: change one.
+// view: read one, then edit or delete it.
 // saved: the site keeps comments, so they do not disappear on reload.
-// onDelete is left out when the comment cannot be deleted.
+// canEdit, canDelete: false when the site's store does not support the action;
+// the button stays visible but disabled.
 export default function CommentPopover({
   anchor,
   mode,
@@ -12,12 +14,16 @@ export default function CommentPopover({
   draft,
   saved,
   busy,
+  canEdit,
+  canDelete,
   onDraftChange,
   onSave,
+  onEdit,
   onDelete,
   onClose,
 }) {
   const label = translate({id: 'docnest.comments.label', message: 'Comment'});
+  const writing = mode === 'compose' || mode === 'edit';
   return (
     <div
       role="dialog"
@@ -25,7 +31,7 @@ export default function CommentPopover({
       className={styles.popover}
       style={anchorStyle(anchor)}
     >
-      {mode === 'compose' ? (
+      {writing ? (
         <>
           <textarea
             className={styles.input}
@@ -63,10 +69,14 @@ export default function CommentPopover({
             <button
               type="button"
               className="button button--primary button--sm"
-              disabled={!draft.trim() || busy}
+              disabled={!draft.trim() || busy || (mode === 'edit' && draft.trim() === text)}
               onClick={onSave}
             >
-              <Translate id="docnest.comments.save">Add</Translate>
+              {mode === 'edit' ? (
+                <Translate id="docnest.comments.update">Save</Translate>
+              ) : (
+                <Translate id="docnest.comments.save">Add</Translate>
+              )}
             </button>
           </div>
         </>
@@ -74,16 +84,22 @@ export default function CommentPopover({
         <>
           <p className={styles.text}>{text}</p>
           <div className={styles.actions}>
-            {onDelete && (
-              <button
-                type="button"
-                className="button button--secondary button--sm"
-                disabled={busy}
-                onClick={onDelete}
-              >
-                <Translate id="docnest.comments.delete">Delete</Translate>
-              </button>
-            )}
+            <button
+              type="button"
+              className="button button--secondary button--sm"
+              disabled={busy || !canEdit}
+              onClick={onEdit}
+            >
+              <Translate id="docnest.comments.edit">Edit</Translate>
+            </button>
+            <button
+              type="button"
+              className="button button--secondary button--sm"
+              disabled={busy || !canDelete}
+              onClick={onDelete}
+            >
+              <Translate id="docnest.comments.delete">Delete</Translate>
+            </button>
             <button
               type="button"
               className="button button--primary button--sm"

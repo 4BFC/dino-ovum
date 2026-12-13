@@ -134,6 +134,15 @@
   "docnest.comments.delete": {
     "message": "삭제"
   },
+  "docnest.comments.edit": {
+    "message": "수정"
+  },
+  "docnest.comments.update": {
+    "message": "저장"
+  },
+  "docnest.comments.updateFailed": {
+    "message": "코멘트를 수정하지 못했습니다."
+  },
   "docnest.comments.close": {
     "message": "닫기"
   },

@@ -134,6 +134,15 @@
   "docnest.comments.delete": {
     "message": "削除"
   },
+  "docnest.comments.edit": {
+    "message": "編集"
+  },
+  "docnest.comments.update": {
+    "message": "保存"
+  },
+  "docnest.comments.updateFailed": {
+    "message": "コメントを更新できませんでした。"
+  },
   "docnest.comments.close": {
     "message": "閉じる"
   },

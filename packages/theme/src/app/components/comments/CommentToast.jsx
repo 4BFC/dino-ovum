@@ -9,6 +9,9 @@ const VISIBLE_FOR = 4000;
 const MESSAGES = {
   load: <Translate id="docnest.comments.loadFailed">Saved comments could not be loaded.</Translate>,
   save: <Translate id="docnest.comments.saveFailed">The comment could not be saved.</Translate>,
+  update: (
+    <Translate id="docnest.comments.updateFailed">The comment could not be updated.</Translate>
+  ),
   delete: (
     <Translate id="docnest.comments.deleteFailed">The comment could not be deleted.</Translate>
   ),
