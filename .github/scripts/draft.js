@@ -19,14 +19,14 @@ export function compareTags(left, right) {
 export function changesSection({version, latestTag, changes}) {
   return [
     START_MARKER,
-    '| 패키지 | 버전 |',
+    '| Package | Version |',
     '| --- | --- |',
     `| [\`@dino-ovum/preset\`](https://www.npmjs.com/package/@dino-ovum/preset) | ${version} |`,
     `| [\`@dino-ovum/theme\`](https://www.npmjs.com/package/@dino-ovum/theme) | ${version} |`,
     '',
-    `## ${latestTag} 이후 변경`,
+    `## Changes since ${latestTag}`,
     '',
-    ...(changes.length > 0 ? changes : ['- 아직 변경이 없습니다.']),
+    ...(changes.length > 0 ? changes : ['- No changes yet.']),
     END_MARKER,
   ].join('\n');
 }
