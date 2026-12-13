@@ -7,7 +7,7 @@ export default createDinoConfig(
     url: 'https://example.com',
     baseUrl: '/',
     favicon: 'img/icon.svg',
-    customFields: {version: '0.3.1'},
+    customFields: {version: '0.3.2'},
     themeConfig: {
       navbar: {
         logo: {
