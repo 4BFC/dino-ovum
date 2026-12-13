@@ -12,19 +12,12 @@ export default function CommentPopover({
   draft,
   saved,
   busy,
-  failure,
   onDraftChange,
   onSave,
   onDelete,
   onClose,
 }) {
   const label = translate({id: 'docnest.comments.label', message: 'Comment'});
-  const failureMessage =
-    failure === 'save' ? (
-      <Translate id="docnest.comments.saveFailed">The comment could not be saved.</Translate>
-    ) : failure === 'delete' ? (
-      <Translate id="docnest.comments.deleteFailed">The comment could not be deleted.</Translate>
-    ) : null;
   return (
     <div
       role="dialog"
@@ -52,21 +45,12 @@ export default function CommentPopover({
               }
             }}
           />
-          {failureMessage ? (
-            <p
-              className={styles.notice}
-              role="alert"
-            >
-              {failureMessage}
+          {!saved && (
+            <p className={styles.notice}>
+              <Translate id="docnest.comments.notice">
+                Comments disappear when you reload or leave this page.
+              </Translate>
             </p>
-          ) : (
-            !saved && (
-              <p className={styles.notice}>
-                <Translate id="docnest.comments.notice">
-                  Comments disappear when you reload or leave this page.
-                </Translate>
-              </p>
-            )
           )}
           <div className={styles.actions}>
             <button
@@ -89,14 +73,6 @@ export default function CommentPopover({
       ) : (
         <>
           <p className={styles.text}>{text}</p>
-          {failureMessage && (
-            <p
-              className={styles.notice}
-              role="alert"
-            >
-              {failureMessage}
-            </p>
-          )}
           <div className={styles.actions}>
             {onDelete && (
               <button

@@ -1,0 +1,41 @@
+// Bottom of the screen, above page content and the comment drawer.
+.toast {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--ifm-z-index-overlay);
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: 0.625rem 1rem;
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-color-emphasis-900);
+  color: var(--ifm-background-color);
+  font-size: 0.875rem;
+  box-shadow: var(--ifm-global-shadow-md);
+  transform: translateX(-50%);
+  animation: toast 4s ease forwards;
+}
+
+// Rise in, stay, then fade out. The length matches VISIBLE_FOR in CommentToast.jsx.
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+
+  8%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
